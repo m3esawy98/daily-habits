@@ -325,6 +325,8 @@ li.h .chk.pop{animation:pop .32s ease}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){li.h .chk.pop{animation:none}}
 li.h .hsw{grid-column:1;grid-row:2;align-self:center;justify-self:center;width:44px;height:44px;margin:0;opacity:.011;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+li.h .hsw:focus,li.h .hsw:focus-visible{outline:none}
+li.h .chk:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
@@ -660,8 +662,9 @@ function addHabit(name){
 $('addForm').addEventListener('submit',e=>{e.preventDefault();addHabit($('newName').value);$('newName').value='';$('newName').focus()});
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)addHabit(b.dataset.s)});
 
+let fromSwitch=false;
 // الآيفون: لمسة حقيقية على مفتاح switch شفاف فوق دايرة التعليم، عشان سفاري يعمل الاهتزاز
-$('list').addEventListener('change',e=>{if(e.target.matches('.hsw')){e.stopPropagation();e.target.closest('li').querySelector('.chk').click()}});
+$('list').addEventListener('change',e=>{if(e.target.matches('.hsw')){e.stopPropagation();fromSwitch=true;e.target.blur();e.target.closest('li').querySelector('.chk').click();fromSwitch=false}});
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const id=b.closest('li').dataset.id,vk=key(view);
@@ -670,7 +673,7 @@ $('list').addEventListener('click',e=>{
     const i=arr.indexOf(id);i>=0?arr.splice(i,1):arr.push(id);if(i<0)celebrate();
     if(!arr.length)delete state.done[vk];
     save();render();
-    {const c=document.querySelector(`li[data-id="${id}"] .chk`);if(c){c.focus();if(i<0)c.classList.add('pop')}}
+    {const c=document.querySelector(`li[data-id="${id}"] .chk`);if(c){if(!fromSwitch&&e.detail===0)c.focus();if(i<0)c.classList.add('pop')}}
   }else if(b.dataset.act==='edit'){
     editing=editing===id?null:id;render();
   }else if(b.dataset.act==='del'){
