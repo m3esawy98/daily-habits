@@ -321,6 +321,9 @@ li.h:not(.done) .chk{background:transparent!important}
 .weekbar{top:calc(8px + env(safe-area-inset-top))!important}
 main{padding-bottom:calc(48px + env(safe-area-inset-bottom))!important}
 html{background:var(--bg)}
+li.h .chk.pop{animation:pop .32s ease}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){li.h .chk.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -610,6 +613,29 @@ function renderWeek(){
   $('mFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('mData').value=await f.text();e.target.value='';msg('اتقرا الملف، دوس «استيراد».')});
 }
 
+
+// ---- صوت واهتزاز خفيف عند التعليم ----
+let actx=null;
+const hap=document.createElement('label');hap.setAttribute('aria-hidden','true');hap.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:0;top:0';
+hap.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hap);
+function celebrate(){
+  // اهتزاز: أندرويد عن طريق vibrate، والآيفون (iOS 18+) عن طريق مفتاح switch
+  try{if(navigator.vibrate)navigator.vibrate(15);else hap.click()}catch(_){}
+  // صوت: نغمتين قصيرين متولّدين في المتصفح
+  try{
+    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(_){}
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const t0=actx.currentTime+.01;
+    [[880,0],[1318.5,.09]].forEach(([f,dt])=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime(.18,t0+dt+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+.28);
+      o.connect(g).connect(actx.destination);o.start(t0+dt);o.stop(t0+dt+.3);
+    });
+  }catch(_){}
+}
+
 $('wk').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;view=new Date(+b.dataset.day);editing=null;render()});
 
 function toast(msg,fn){
@@ -631,10 +657,10 @@ $('list').addEventListener('click',e=>{
   const id=b.closest('li').dataset.id,vk=key(view);
   if(b.dataset.act==='toggle'){
     const arr=state.done[vk]||(state.done[vk]=[]);
-    const i=arr.indexOf(id);i>=0?arr.splice(i,1):arr.push(id);
+    const i=arr.indexOf(id);i>=0?arr.splice(i,1):arr.push(id);if(i<0)celebrate();
     if(!arr.length)delete state.done[vk];
     save();render();
-    document.querySelector(`li[data-id="${id}"] .chk`)?.focus();
+    {const c=document.querySelector(`li[data-id="${id}"] .chk`);if(c){c.focus();if(i<0)c.classList.add('pop')}}
   }else if(b.dataset.act==='edit'){
     editing=editing===id?null:id;render();
   }else if(b.dataset.act==='del'){
