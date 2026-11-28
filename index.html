@@ -616,11 +616,17 @@ function renderWeek(){
 
 // ---- صوت واهتزاز خفيف عند التعليم ----
 let actx=null;
-const hap=document.createElement('label');hap.setAttribute('aria-hidden','true');hap.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:0;top:0';
-hap.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hap);
+// الآيفون (iOS 18+): سفاري بيعمل اهتزاز خفيف لما مفتاح switch يتقلب، فبنعمل واحد مخفي ونقلبه
+function iosHaptic(){
+  const label=document.createElement('label');label.setAttribute('aria-hidden','true');label.style.display='none';
+  const input=document.createElement('input');input.type='checkbox';input.setAttribute('switch','');
+  label.appendChild(input);document.head.appendChild(label);
+  label.click();
+  document.head.removeChild(label);
+}
 function celebrate(){
   // اهتزاز: أندرويد عن طريق vibrate، والآيفون (iOS 18+) عن طريق مفتاح switch
-  try{if(navigator.vibrate)navigator.vibrate(15);else hap.click()}catch(_){}
+  try{if(typeof navigator.vibrate==='function'&&!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)))navigator.vibrate(15);else iosHaptic()}catch(_){}
   // صوت: نغمتين قصيرين متولّدين في المتصفح
   try{
     try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(_){}
