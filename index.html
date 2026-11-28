@@ -324,6 +324,7 @@ html{background:var(--bg)}
 li.h .chk.pop{animation:pop .32s ease}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){li.h .chk.pop{animation:none}}
+li.h .hsw{grid-column:1;grid-row:2;align-self:center;justify-self:center;width:44px;height:44px;margin:0;opacity:.011;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -445,6 +446,7 @@ function render(){
         :`<div class="nl"><div class="name">${esc(h.name)}</div>${st?'<span class="streak">🔥 <b>'+AR(st)+'</b> '+(st===1?'يوم':st<=10?'أيام':'يوم')+'</span>':''}</div><div class="meta"><span class="dots" aria-label="الأسبوع من السبت للجمعة">${dots}</span></div>`;
       return `<li class="h${dn?' done':''}" data-id="${h.id}" style="--hc:${hcol(h.id)}">
         <button class="chk" data-act="toggle" aria-pressed="${dn}" aria-label="${dn?'إلغاء':'تعليم'}: ${esc(h.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <input type="checkbox" switch class="hsw" tabindex="-1" aria-hidden="true"${dn?' checked':''}>
         <div class="hb">${body}</div>
         <div class="acts">
           <button class="ib" data-act="edit" aria-label="تعديل"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>
@@ -658,6 +660,8 @@ function addHabit(name){
 $('addForm').addEventListener('submit',e=>{e.preventDefault();addHabit($('newName').value);$('newName').value='';$('newName').focus()});
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)addHabit(b.dataset.s)});
 
+// الآيفون: لمسة حقيقية على مفتاح switch شفاف فوق دايرة التعليم، عشان سفاري يعمل الاهتزاز
+$('list').addEventListener('change',e=>{if(e.target.matches('.hsw')){e.stopPropagation();e.target.closest('li').querySelector('.chk').click()}});
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const id=b.closest('li').dataset.id,vk=key(view);
