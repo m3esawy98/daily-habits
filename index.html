@@ -651,6 +651,23 @@ function celebrate(){
   }catch(_){}
 }
 
+
+// ---- لما اليوم يتغير والتطبيق مفتوح أو راجع من الخلفية، ينقل لليوم الجديد ----
+{
+  let seen=+today();
+  const check=()=>{
+    const t=+today();if(t===seen)return;
+    const old=seen;seen=t;
+    if(+view===old||+view>t){view=new Date(t);editing=null}
+    const nd=new Date(t),od=new Date(old);
+    if(pDate.getFullYear()===od.getFullYear()&&pDate.getMonth()===od.getMonth()){pDate=new Date(nd.getFullYear(),nd.getMonth(),1)}
+    render();
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  addEventListener('pageshow',check);addEventListener('focus',check);
+  setInterval(check,30000);
+}
+
 $('wk').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;view=new Date(+b.dataset.day);editing=null;render()});
 
 function toast(msg,fn){
