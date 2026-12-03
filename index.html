@@ -668,6 +668,9 @@ function celebrate(){
   setInterval(check,30000);
 }
 
+
+// تشغيل التطبيق من غير نت: service worker
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 $('wk').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;view=new Date(+b.dataset.day);editing=null;render()});
 
 function toast(msg,fn){
